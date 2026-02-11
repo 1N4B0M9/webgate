@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGate &middot; Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #0b1120; color: #cbd5e1; }
+    .card { background: rgba(30,41,59,.55); border: 1px solid rgba(51,65,85,.6); border-radius: .75rem; }
+    .glow-green { box-shadow: 0 0 12px rgba(52,211,153,.12); }
+    .badge-human { background: #065f46; color: #6ee7b7; }
+    .badge-suspected { background: #78350f; color: #fcd34d; }
+    .badge-confirmed { background: #7f1d1d; color: #fca5a5; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- ─── Header ─────────────────────────────────────────────────── -->
+  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow">W</div>
+        <span class="text-lg font-semibold text-white tracking-tight">WebGate</span>
+        <span class="text-[10px] font-medium uppercase tracking-wider bg-slate-700/80 text-slate-300 px-1.5 py-0.5 rounded">MVP</span>
+      </div>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs" class="text-slate-400 hover:text-white transition">API Docs</a>
+        <a href="/dashboard" class="text-emerald-400 font-medium">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ─── Main ───────────────────────────────────────────────────── -->
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+    <!-- Stat cards -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="card p-5 glow-green">
+        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Total Requests</p>
+        <p class="text-3xl font-bold text-white">{{ stats.total_requests }}</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Humans</p>
+        <p class="text-3xl font-bold text-emerald-400">{{ stats.human_count }}</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">AI Detected</p>
+        <p class="text-3xl font-bold text-amber-400">{{ stats.ai_detected }}</p>
+        <p class="text-xs text-slate-500 mt-0.5">{{ stats.confirmed_ai }} confirmed</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Revenue</p>
+        <p class="text-3xl font-bold text-teal-400">{{ stats.total_revenue_credits }}<span class="text-base font-normal text-slate-500 ml-1">cr</span></p>
+        <p class="text-xs text-slate-500 mt-0.5">${{ stats.total_revenue_usd }} USD</p>
+      </div>
+    </section>
+
+    <!-- Secondary stats -->
+    <section class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div class="card p-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 text-lg font-bold">T</div>
+        <div>
+          <p class="text-xs text-slate-400">Active Tokens</p>
+          <p class="text-xl font-semibold text-white">{{ stats.active_tokens }}</p>
+        </div>
+      </div>
+      <div class="card p-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 text-lg font-bold">P</div>
+        <div>
+          <p class="text-xs text-slate-400">Paid Page Fetches</p>
+          <p class="text-xl font-semibold text-white">{{ stats.total_page_fetches }}</p>
+        </div>
+      </div>
+      <div class="card p-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400 text-lg font-bold">B</div>
+        <div>
+          <p class="text-xs text-slate-400">Blocked (402)</p>
+          <p class="text-xl font-semibold text-white">{{ stats.confirmed_ai }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-column panels -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Recent detections -->
+      <div class="card p-5">
+        <h2 class="text-base font-semibold text-white mb-4">Recent Detections</h2>
+        <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {% for log in recent_detections %}
+          <div class="flex items-center justify-between bg-slate-900/50 rounded-lg px-4 py-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="inline-block w-2 h-2 rounded-full flex-shrink-0
+                {% if log.classification == 'human' %}bg-emerald-400
+                {% elif log.classification == 'suspected_ai' %}bg-amber-400
+                {% else %}bg-red-400{% endif %}"></span>
+              <div class="min-w-0">
+                <p class="text-sm text-white truncate">{{ log.ip }}</p>
+                <p class="text-xs text-slate-500 truncate max-w-[240px]">{{ log.url }}</p>
+              </div>
+            </div>
+            <div class="text-right flex-shrink-0 ml-3">
+              <span class="inline-block text-[10px] font-semibold uppercase px-2 py-0.5 rounded
+                {% if log.classification == 'human' %}badge-human
+                {% elif log.classification == 'suspected_ai' %}badge-suspected
+                {% else %}badge-confirmed{% endif %}">{{ log.classification }}</span>
+              <p class="text-xs text-slate-500 mt-0.5">{{ "%.3f"|format(log.score) }}</p>
+            </div>
+          </div>
+          {% endfor %}
+          {% if not recent_detections %}
+          <p class="text-sm text-slate-600 text-center py-8">No detection data yet. Browse the site or hit the API to generate traffic.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Top earning domains -->
+      <div class="card p-5">
+        <h2 class="text-base font-semibold text-white mb-4">Top Earning Domains</h2>
+        <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {% for domain in top_domains %}
+          <div class="flex items-center justify-between bg-slate-900/50 rounded-lg px-4 py-2.5">
+            <p class="text-sm text-white font-mono truncate">{{ domain.domain }}</p>
+            <div class="text-right flex-shrink-0 ml-3">
+              <p class="text-sm text-teal-400 font-semibold">{{ domain.total_earned_credits }} cr</p>
+              <p class="text-xs text-slate-500">${{ domain.total_earned_usd }}</p>
+            </div>
+          </div>
+          {% endfor %}
+          {% if not top_domains %}
+          <p class="text-sm text-slate-600 text-center py-8">No revenue recorded yet. Use the <code class="text-slate-400">/ai/scrape</code> endpoint to generate earnings.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- API quick-reference -->
+    <section class="card p-5">
+      <h2 class="text-base font-semibold text-white mb-4">API Quick Reference</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {% set endpoints = [
+          ("POST", "/tokens/create",            "Create a new API token"),
+          ("POST", "/fund",                      "Add credits to a token"),
+          ("POST", "/ai/scrape",                 "Fetch a page (paid, authenticated)"),
+          ("POST", "/publisher/claim",           "Claim domain ownership"),
+          ("POST", "/publisher/verify",          "Complete domain verification"),
+          ("GET",  "/publisher/{domain}/earnings","View domain earnings"),
+        ] %}
+        {% for method, path, desc in endpoints %}
+        <div class="bg-slate-900/50 rounded-lg p-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded
+              {% if method == 'POST' %}bg-blue-500/20 text-blue-300{% else %}bg-emerald-500/20 text-emerald-300{% endif %}">{{ method }}</span>
+            <code class="text-sm text-slate-200">{{ path }}</code>
+          </div>
+          <p class="text-xs text-slate-500">{{ desc }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-600 pt-4 pb-8 leading-relaxed">
+      <p class="italic max-w-xl mx-auto">"This system keeps the web free for humans while enabling automated AI systems to compensate content creators through usage-based royalties."</p>
+      <p class="mt-2">WebGate MVP &middot; <a href="/docs" class="text-slate-500 hover:text-slate-300 underline">API Documentation</a></p>
+    </footer>
+  </main>
+</body>
+</html>
