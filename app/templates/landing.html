@@ -23,6 +23,38 @@
     .card { background: rgba(30,41,59,.55); border: 1px solid rgba(51,65,85,.6); border-radius: .75rem; }
     .glow-green { box-shadow: 0 0 12px rgba(52,211,153,.12); }
     .hero-gradient { background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(52,211,153,.08), transparent); }
+    /* Shutter / Immerse-style hero text */
+    .hero-shutter-wrap { position: relative; display: inline-block; }
+    .hero-shutter-base {
+      font-size: clamp(3rem, 15vw, 8rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #f8fafc;
+      opacity: 0;
+      animation: hero-base-in 0.8s 0.3s ease-out forwards;
+    }
+    .hero-shutter-slice {
+      position: absolute;
+      inset: 0;
+      font-size: clamp(3rem, 15vw, 8rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      pointer-events: none;
+    }
+    .hero-shutter-slice.top { color: #10b981; clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%); animation: shutter-top 0.7s ease-in-out forwards; }
+    .hero-shutter-slice.mid { color: #e2e8f0; clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); animation: shutter-mid 0.7s 0.1s ease-in-out forwards; }
+    .hero-shutter-slice.bot { color: #10b981; clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%); animation: shutter-bot 0.7s 0.2s ease-in-out forwards; }
+    @keyframes hero-base-in { to { opacity: 1; } }
+    @keyframes shutter-top { 0% { transform: translateX(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+    @keyframes shutter-mid { 0% { transform: translateX(100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(-100%); opacity: 0; } }
+    @keyframes shutter-bot { 0% { transform: translateX(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+    .hero-grid {
+      background-image: linear-gradient(to right, #888 1px, transparent 1px), linear-gradient(to bottom, #888 1px, transparent 1px);
+      background-size: clamp(20px, 5vw, 60px) clamp(20px, 5vw, 60px);
+      opacity: 0.15;
+    }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased">
@@ -43,9 +75,12 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero-gradient pt-16 pb-20 px-6">
-      <div class="max-w-4xl mx-auto text-center">
+    <!-- Hero: WEBGATE with shutter effect + interactive heat grid background -->
+    <section id="hero-section" class="hero-gradient pt-12 pb-24 px-6 relative min-h-[60vh] flex flex-col items-center justify-center overflow-hidden">
+      <div id="hero-thermo-container" class="absolute inset-0 z-0 bg-[#050505]" aria-hidden="true">
+        <canvas id="hero-thermo-canvas" class="block w-full h-full"></canvas>
+      </div>
+      <div class="relative z-10 w-full flex flex-col items-center">
         {% if detection %}
         <p class="inline-flex items-center gap-2 text-xs text-slate-500 mb-6">
           <span class="w-2 h-2 rounded-full
@@ -55,13 +90,21 @@
           You're viewing as: <span class="font-medium text-slate-400">{{ detection.classification }}</span>
         </p>
         {% endif %}
-        <h1 class="text-4xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
-          Keep the web free for humans.<br />
-          <span class="text-emerald-400">Get paid when AI reads your content.</span>
-        </h1>
-        <p class="mt-6 text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Humans browse with zero friction. AI agents are detected and pay per request. Website owners earn usage-based royalties—automatically.
-        </p>
+        <div class="relative flex flex-col items-center">
+          <div id="hero-shutter" class="hero-shutter-wrap">
+            <span class="hero-shutter-base block text-center">WEBGATE</span>
+            <span class="hero-shutter-slice top block text-center">WEBGATE</span>
+            <span class="hero-shutter-slice mid block text-center">WEBGATE</span>
+            <span class="hero-shutter-slice bot block text-center">WEBGATE</span>
+          </div>
+          <p class="mt-6 text-lg text-slate-400 max-w-md mx-auto">
+            AI pays rent
+          </p>
+          <button type="button" id="hero-reshutter" class="mt-8 p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-600 transition-colors" title="Re-play shutter animation">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <p class="text-[10px] uppercase tracking-widest font-semibold text-slate-500 mt-2">Click to re-shutter</p>
+        </div>
         <div class="mt-10 flex flex-wrap justify-center gap-4">
           <a href="/dashboard" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-medium transition shadow-lg shadow-emerald-500/20">
             Open Dashboard
@@ -132,5 +175,139 @@
       <p class="mt-2">WebGate MVP · <a href="/docs" class="text-slate-500 hover:text-slate-300 underline">API</a> · <a href="/dashboard" class="text-slate-500 hover:text-slate-300 underline">Dashboard</a></p>
     </footer>
   </main>
+  <script>
+    (function () {
+      var wrap = document.getElementById('hero-shutter');
+      var btn = document.getElementById('hero-reshutter');
+      if (!wrap || !btn) return;
+      var html = wrap.innerHTML;
+      btn.addEventListener('click', function () {
+        wrap.innerHTML = '';
+        wrap.offsetHeight;
+        wrap.innerHTML = html;
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var section = document.getElementById('hero-section');
+      var container = document.getElementById('hero-thermo-container');
+      var canvas = document.getElementById('hero-thermo-canvas');
+      if (!section || !container || !canvas) return;
+
+      var ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) return;
+
+      var resolution = 20;
+      var coolingFactor = 0.96;
+      var grid;
+      var cols = 0, rows = 0, width = 0, height = 0;
+      var mouse = { x: -1000, y: -1000, prevX: -1000, prevY: -1000, active: false };
+
+      function getThermalColor(t) {
+        var dim = 0.55;
+        var r = (Math.min(255, Math.max(0, t * 2.5 * 255)) + 10) * dim;
+        var g = (Math.min(255, Math.max(0, (t * 2.5 - 1) * 255)) + 10) * dim;
+        var b = (Math.min(255, Math.max(0, (t * 2.5 - 2) * 255 + (t * 50))) + 15) * dim;
+        return 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
+      }
+
+      function resize() {
+        width = container.offsetWidth;
+        height = container.offsetHeight;
+        canvas.width = width;
+        canvas.height = height;
+        cols = Math.ceil(width / resolution);
+        rows = Math.ceil(height / resolution);
+        grid = new Float32Array(cols * rows);
+        for (var i = 0; i < grid.length; i++) grid[i] = 0;
+      }
+
+      function getSectionCoords(e) {
+        var rect = section.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      section.addEventListener('mousemove', function (e) {
+        var p = getSectionCoords(e);
+        mouse.x = p.x;
+        mouse.y = p.y;
+        mouse.active = true;
+      });
+      section.addEventListener('mouseleave', function () { mouse.active = false; });
+
+      function update() {
+        if (mouse.active) {
+          var dx = mouse.x - mouse.prevX;
+          var dy = mouse.y - mouse.prevY;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 0) {
+          var steps = Math.ceil(dist / (resolution / 2)) || 1;
+          var radius = 2;
+          for (var s = 0; s <= steps; s++) {
+            var t = steps > 0 ? s / steps : 0;
+            var x = mouse.prevX + dx * t;
+            var y = mouse.prevY + dy * t;
+            var col = Math.floor(x / resolution);
+            var row = Math.floor(y / resolution);
+            for (var i = -radius; i <= radius; i++) {
+              for (var j = -radius; j <= radius; j++) {
+                var cc = col + i, rr = row + j;
+                if (cc >= 0 && cc < cols && rr >= 0 && rr < rows) {
+                  var idx = cc + rr * cols;
+                  var d = Math.sqrt(i * i + j * j);
+                  if (d <= radius) {
+                    grid[idx] = Math.min(1, grid[idx] + 0.22 * (1 - d / radius));
+                  }
+                }
+              }
+            }
+          }
+          }
+        }
+        mouse.prevX = mouse.x;
+        mouse.prevY = mouse.y;
+
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, width, height);
+
+        var gridStep = Math.max(20, Math.min(60, width * 0.05));
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var gx = 0; gx <= width; gx += gridStep) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, height);
+        }
+        for (var gy = 0; gy <= height; gy += gridStep) {
+          ctx.moveTo(0, gy);
+          ctx.lineTo(width, gy);
+        }
+        ctx.stroke();
+
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var idx = c + r * cols;
+            var temp = grid[idx];
+            grid[idx] *= coolingFactor;
+
+            if (temp > 0.05) {
+              var x = c * resolution;
+              var y = r * resolution;
+              var size = resolution * (0.58 + temp * 0.42);
+              var offset = (resolution - size) / 2;
+              ctx.fillStyle = getThermalColor(temp);
+              ctx.fillRect(x + offset, y + offset, size, size);
+            }
+          }
+        }
+        requestAnimationFrame(update);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      update();
+    })();
+  </script>
 </body>
 </html>
