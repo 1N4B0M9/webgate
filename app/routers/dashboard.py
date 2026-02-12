@@ -14,6 +14,24 @@ router = APIRouter(tags=["Dashboard"])
 templates = Jinja2Templates(directory="app/templates")
 
 
+@router.get("/", response_class=HTMLResponse)
+async def landing(request: Request):
+    """Landing / hero page. Detection from middleware is optional (e.g. for 'viewing as' badge)."""
+    detection = getattr(request.state, "detection", None)
+    return templates.TemplateResponse(
+        "landing.html",
+        {
+            "request": request,
+            "detection": {
+                "score": detection.score,
+                "classification": detection.classification,
+            }
+            if detection
+            else None,
+        },
+    )
+
+
 def _gather_stats(db: Session) -> dict:
     """Compute dashboard statistics."""
     total_requests = db.query(DetectionLog).count()

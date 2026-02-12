@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGate – AI Traffic Detection &amp; Revenue Sharing</title>
+  <meta name="description" content="Keep the web free for humans. AI agents pay per request. Website owners earn royalties automatically." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['DM Sans', 'system-ui', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #0b1120; color: #cbd5e1; }
+    .card { background: rgba(30,41,59,.55); border: 1px solid rgba(51,65,85,.6); border-radius: .75rem; }
+    .glow-green { box-shadow: 0 0 12px rgba(52,211,153,.12); }
+    .hero-gradient { background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(52,211,153,.08), transparent); }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow">W</div>
+        <span class="text-lg font-semibold text-white tracking-tight">WebGate</span>
+        <span class="text-[10px] font-medium uppercase tracking-wider bg-slate-700/80 text-slate-300 px-1.5 py-0.5 rounded">MVP</span>
+      </div>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs" class="text-slate-400 hover:text-white transition">API Docs</a>
+        <a href="/dashboard" class="text-emerald-400 font-medium hover:text-emerald-300 transition">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero-gradient pt-16 pb-20 px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        {% if detection %}
+        <p class="inline-flex items-center gap-2 text-xs text-slate-500 mb-6">
+          <span class="w-2 h-2 rounded-full
+            {% if detection.classification == 'human' %}bg-emerald-400
+            {% elif detection.classification == 'suspected_ai' %}bg-amber-400
+            {% else %}bg-red-400{% endif %}"></span>
+          You're viewing as: <span class="font-medium text-slate-400">{{ detection.classification }}</span>
+        </p>
+        {% endif %}
+        <h1 class="text-4xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+          Keep the web free for humans.<br />
+          <span class="text-emerald-400">Get paid when AI reads your content.</span>
+        </h1>
+        <p class="mt-6 text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          Humans browse with zero friction. AI agents are detected and pay per request. Website owners earn usage-based royalties—automatically.
+        </p>
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+          <a href="/dashboard" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-medium transition shadow-lg shadow-emerald-500/20">
+            Open Dashboard
+          </a>
+          <a href="/docs" class="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 hover:text-white font-medium transition">
+            API Documentation
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three pillars -->
+    <section class="max-w-6xl mx-auto px-6 py-16">
+      <h2 class="text-center text-2xl font-semibold text-white mb-10">How it works for everyone</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card p-6 text-center">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xl font-bold mx-auto mb-4">H</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Human visitor</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Browse freely—no paywall, no CAPTCHA, no friction. The web stays open.</p>
+        </div>
+        <div class="card p-6 text-center">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 text-xl font-bold mx-auto mb-4">A</div>
+          <h3 class="text-lg font-semibold text-white mb-2">AI agent / developer</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Detected automatically. Pay per request via API token and credits. Fair access to content.</p>
+        </div>
+        <div class="card p-6 text-center">
+          <div class="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-400 text-xl font-bold mx-auto mb-4">P</div>
+          <h3 class="text-lg font-semibold text-white mb-2">Website owner</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Earn royalties from AI traffic without lifting a finger. Claim your domain and get paid.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works (flow) -->
+    <section class="max-w-6xl mx-auto px-6 py-16 border-t border-slate-800">
+      <h2 class="text-center text-2xl font-semibold text-white mb-10">Request → Detect → Enforce</h2>
+      <div class="card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="flex-1 text-center">
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">1. Incoming request</p>
+            <p class="text-slate-300 text-sm">HTTP request hits your site (or the gateway).</p>
+          </div>
+          <div class="text-slate-600">→</div>
+          <div class="flex-1 text-center">
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">2. AI detection</p>
+            <p class="text-slate-300 text-sm">Multi-layer scoring: UA, headers, rate, IP. Score 0 → 1.</p>
+          </div>
+          <div class="text-slate-600">→</div>
+          <div class="flex-1 text-center">
+            <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">3. Result</p>
+            <p class="text-slate-300 text-sm">Human → pass. Suspected AI → warn. Confirmed AI → 402 until paid.</p>
+          </div>
+        </div>
+      </div>
+      <p class="text-center text-sm text-slate-500 mt-4">Paid AI requests are split: 60% publisher, 40% platform.</p>
+    </section>
+
+    <!-- CTA + Footer -->
+    <section class="max-w-4xl mx-auto px-6 py-16 text-center border-t border-slate-800">
+      <p class="text-slate-400 mb-6">Ready to try it? Create a token, fund it with credits, and call <code class="text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded">POST /ai/scrape</code>.</p>
+      <a href="/docs" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition border border-slate-700">
+        View API Docs
+      </a>
+    </section>
+
+    <footer class="text-center text-xs text-slate-600 py-8 leading-relaxed border-t border-slate-800">
+      <p class="italic max-w-xl mx-auto">"This system keeps the web free for humans while enabling automated AI systems to compensate content creators through usage-based royalties."</p>
+      <p class="mt-2">WebGate MVP · <a href="/docs" class="text-slate-500 hover:text-slate-300 underline">API</a> · <a href="/dashboard" class="text-slate-500 hover:text-slate-300 underline">Dashboard</a></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -52,13 +52,14 @@ app.include_router(dashboard.router)
 # ── Demo protected endpoints ──────────────────────────────────────────────
 # These simulate a real website sitting behind the WebGate middleware.
 # Humans see content; confirmed AI bots get HTTP 402.
+# Landing page HTML is served by dashboard router at GET /.
 
 
-@app.get("/", tags=["Demo Site"])
-async def home(request: Request):
+@app.get("/api", tags=["Demo Site"])
+async def api_overview(request: Request):
     """
-    Landing page.  The detection middleware has already scored this request
-    before it reaches this handler.
+    API overview (JSON). The detection middleware has already scored this request.
+    Human-facing landing page is at GET /.
     """
     detection = getattr(request.state, "detection", None)
     return {
